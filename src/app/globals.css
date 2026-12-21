@@ -1,26 +1,392 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Register brand colors so border, gauge, and gradient accents morph smoothly on provider switch. */
+@property --brand {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #C41820;
 }
+
+@property --brand-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #C41820;
+}
+
+@property --brand-on-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFFDF8;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --paper: #F6F2E9;
+  --paper-raised: #FFFDF8;
+  --paper-sunk: #ECE6D8;
+  --ink: #181614;
+  --ink-muted: #59534B;
+  --rule: #D6CEBF;
+  --rule-strong: #857B6E;
+  --accent: #B83216;
+  --accent-on: #FFFDF8;
+  --status-open: #15623A;
+  --status-closed: #8A4300;
+  --highlight-bg: #F3DF72;
+
+  --brand: #C41820;
+  --brand-fill: #C41820;
+  --brand-on-fill: #FFFDF8;
+
+  transition:
+    --brand 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    --brand-fill 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    --brand-on-fill 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --paper: #141210;
+  --paper-raised: #1E1B18;
+  --paper-sunk: #27231F;
+  --ink: #F5F0E6;
+  --ink-muted: #B7AEA0;
+  --rule: #3A342E;
+  --rule-strong: #7A7064;
+  --accent: #F06443;
+  --accent-on: #141210;
+  --status-open: #4ADE80;
+  --status-closed: #FBBF24;
+  --highlight-bg: #5B4A0E;
+
+  --brand: #FF6B70;
+  --brand-fill: #FF6B70;
+  --brand-on-fill: #141210;
+}
+
+/* Provider palettes tuned for WCAG AA contrast on both light paper and dark ink surfaces. */
+:root[data-provider="telkomsel"] { --brand: #C41820; --brand-fill: #C41820; --brand-on-fill: #FFFDF8; }
+:root[data-provider="indosat"]   { --brand: #8A5A00; --brand-fill: #EAB308; --brand-on-fill: #181614; }
+:root[data-provider="xl"]        { --brand: #0044B3; --brand-fill: #0044B3; --brand-on-fill: #FFFDF8; }
+:root[data-provider="axis"]      { --brand: #6B21A8; --brand-fill: #6B21A8; --brand-on-fill: #FFFDF8; }
+:root[data-provider="tri"]       { --brand: #B33600; --brand-fill: #B33600; --brand-on-fill: #FFFDF8; }
+:root[data-provider="smartfren"] { --brand: #AD1249; --brand-fill: #AD1249; --brand-on-fill: #FFFDF8; }
+:root[data-provider="byu"]       { --brand: #0A647A; --brand-fill: #0A647A; --brand-on-fill: #FFFDF8; }
+
+.dark[data-provider="telkomsel"] { --brand: #FF6B70; --brand-fill: #FF6B70; --brand-on-fill: #141210; }
+.dark[data-provider="indosat"]   { --brand: #FACC15; --brand-fill: #FACC15; --brand-on-fill: #141210; }
+.dark[data-provider="xl"]        { --brand: #6BA3FF; --brand-fill: #6BA3FF; --brand-on-fill: #141210; }
+.dark[data-provider="axis"]      { --brand: #C084FC; --brand-fill: #C084FC; --brand-on-fill: #141210; }
+.dark[data-provider="tri"]       { --brand: #FF8A50; --brand-fill: #FF8A50; --brand-on-fill: #141210; }
+.dark[data-provider="smartfren"] { --brand: #FF6B9D; --brand-fill: #FF6B9D; --brand-on-fill: #141210; }
+.dark[data-provider="byu"]       { --brand: #4CC6E0; --brand-fill: #4CC6E0; --brand-on-fill: #141210; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-on: var(--accent-on);
+  --color-brand: var(--brand);
+  --color-brand-fill: var(--brand-fill);
+  --color-brand-on-fill: var(--brand-on-fill);
+  --color-status-open: var(--status-open);
+  --color-status-closed: var(--status-closed);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-familjen), system-ui, sans-serif;
+    scroll-padding-top: 5.5rem;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    overflow-x: clip;
+    min-height: 100svh;
+  }
+
+  /* Guarantee visible pointer cursor and keyboard focus ring across all native controls. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* Disable Lenis interference when reduced motion is active via toggle or OS. */
+  [data-reduce-motion="true"] * {
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Static SVG paper grain texture (low opacity, non-animated) echoing uncoated receipt paper. */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.038'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+.dark .paper-grain {
+  opacity: 0.55;
+}
+
+/* CSS scroll-timeline hairline progress indicator at top edge of viewport. */
+@keyframes scroll-progress-scale {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.scroll-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    animation: scroll-progress-scale linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Underline draw that enters from the left and exits to the right on pointer leave. */
+.link-draw {
+  position: relative;
+}
+
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: var(--brand);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Single-color rotating conic border strictly reserved for the featured popular package. */
+@keyframes spin-brand-border {
+  to { --angle: 360deg; }
+}
+
+.popular-border {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--paper-raised), var(--paper-raised)) padding-box,
+    conic-gradient(
+      from var(--angle),
+      var(--rule) 0deg 250deg,
+      var(--brand) 315deg,
+      var(--rule) 360deg
+    ) border-box;
+  animation: spin-brand-border 7s linear infinite;
+}
+
+/* Perforated jagged thermal-receipt bottom edge using radial CSS mask. */
+.receipt-bottom-mask {
+  --tooth: 14px;
+  -webkit-mask-image: radial-gradient(circle at 50% 100%, transparent 5.5px, #000 6px);
+  mask-image: radial-gradient(circle at 50% 100%, transparent 5.5px, #000 6px);
+  -webkit-mask-size: var(--tooth) 100%;
+  mask-size: var(--tooth) 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: bottom;
+  mask-position: bottom;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dashed animated connector used between ordering steps. */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+.dash-flow {
+  animation: dash-flow 1.8s linear infinite;
+}
+
+/* Marquee strip animation paused on hover and reduced motion. */
+@keyframes marquee-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Skeleton shimmer used when switching providers or loading catalog view. */
+@keyframes skeleton-shift {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper-sunk);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: skeleton-shift 1.2s ease-in-out infinite;
+}
+
+/* Subtle cursor spotlight on fine-pointer desktops driven by --x and --y vars. */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    240px circle at var(--x, 50%) var(--y, 50%),
+    color-mix(in srgb, var(--brand) 10%, transparent),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Circular reveal support for View Transitions theme switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Custom range input styling for calculator sliders. */
+input[type="range"].kuota-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+}
+
+input[type="range"].kuota-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+input[type="range"].kuota-range::-moz-range-track {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+input[type="range"].kuota-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 4px;
+  border: 2px solid var(--paper-raised);
+  background: var(--brand-fill);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+input[type="range"].kuota-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid var(--paper-raised);
+  background: var(--brand-fill);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popular-border,
+  .dash-flow,
+  .skeleton-shimmer::after,
+  .scroll-progress-bar {
+    animation: none !important;
+  }
+
+  .link-draw::after {
+    transition-duration: 120ms;
+  }
+
+  :root {
+    transition: none;
+  }
+}
+
+[data-reduce-motion="true"] .popular-border,
+[data-reduce-motion="true"] .dash-flow,
+[data-reduce-motion="true"] .skeleton-shimmer::after {
+  animation: none !important;
+}
+
+[data-reduce-motion="true"] {
+  transition: none !important;
 }
